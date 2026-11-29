@@ -728,8 +728,8 @@ td.note { text-align: left; color: var(--muted); }
     },
   };
 
-  // Australian universal beams, AS/NZS 3679.1 Grade 300.
-  // Ix in 10⁶ mm⁴, from the manufacturer's published section property tables.
+  // Australian hot-rolled sections, AS/NZS 3679.1 Grade 300.
+  // Ix (major axis) in 10⁶ mm⁴, from the manufacturer's published section property tables.
   const UB_SECTIONS = [
     ['610UB125', 986], ['610UB113', 875], ['610UB101', 761],
     ['530UB92.4', 554], ['530UB82.0', 477],
@@ -742,9 +742,29 @@ td.note { text-align: left; color: var(--muted); }
     ['180UB22.2', 15.3], ['180UB18.1', 12.1], ['180UB16.1', 10.6],
     ['150UB18.0', 9.05], ['150UB14.0', 6.66],
   ];
+  const UC_SECTIONS = [
+    ['310UC158', 388], ['310UC137', 329], ['310UC118', 277], ['310UC96.8', 223],
+    ['250UC89.5', 143], ['250UC72.9', 114],
+    ['200UC59.5', 61.3], ['200UC52.2', 52.8], ['200UC46.2', 45.9],
+    ['150UC37.2', 22.2], ['150UC30.0', 17.6], ['150UC23.4', 12.6],
+    ['100UC14.8', 3.18],
+  ];
+  const PFC_SECTIONS = [
+    ['380PFC', 152], ['300PFC', 72.4], ['250PFC', 45.1], ['230PFC', 27.5],
+    ['200PFC', 19.1], ['180PFC', 14.1], ['150PFC', 8.34], ['125PFC', 3.97],
+    ['100PFC', 2.09], ['75PFC', 0.761],
+  ];
+  const SECTION_GROUPS = [
+    ['Universal beams (UB)', UB_SECTIONS],
+    ['Universal columns (UC)', UC_SECTIONS],
+    ['Parallel flange channels (PFC)', PFC_SECTIONS],
+  ];
   const sectionIx = (name) => {
-    const s = UB_SECTIONS.find(([n]) => n === name);
-    return s ? s[1] : null;
+    for (const [, list] of SECTION_GROUPS) {
+      const s = list.find(([n]) => n === name);
+      if (s) return s[1];
+    }
+    return null;
   };
 
   const defaultState = () => ({
@@ -829,15 +849,17 @@ td.note { text-align: left; color: var(--muted); }
 
   function buildSectionOptions() {
     const sel = inputs.section;
-    const group = document.createElement('optgroup');
-    group.label = 'Universal beams · AS/NZS 3679.1';
-    for (const [name, ix] of UB_SECTIONS) {
-      const o = document.createElement('option');
-      o.value = name;
-      o.textContent = `${name}  (Ix ${ix})`;
-      group.appendChild(o);
+    for (const [label, list] of SECTION_GROUPS) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      for (const [name, ix] of list) {
+        const o = document.createElement('option');
+        o.value = name;
+        o.textContent = `${name}  (Ix ${ix})`;
+        group.appendChild(o);
+      }
+      sel.appendChild(group);
     }
-    sel.appendChild(group);
     const custom = document.createElement('option');
     custom.value = 'custom';
     custom.textContent = 'Custom Ix…';
