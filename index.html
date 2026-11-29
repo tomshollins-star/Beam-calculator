@@ -62,12 +62,16 @@
         <label class="switch"><input id="useEI" type="checkbox"><span>Deflection</span></label>
       </h2>
       <div class="grid2" id="eiFields">
+        <label class="field span2">
+          <span>Section</span>
+          <select id="section"></select>
+        </label>
         <label class="field">
           <span>E <em>GPa</em></span>
           <input id="E" type="number" step="any" min="0" inputmode="decimal">
         </label>
         <label class="field">
-          <span>I <em>×10⁶ mm⁴</em></span>
+          <span>I<sub>x</sub> <em>×10⁶ mm⁴</em></span>
           <input id="I" type="number" step="any" min="0" inputmode="decimal">
         </label>
       </div>

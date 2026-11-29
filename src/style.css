@@ -104,6 +104,8 @@ em { font-style: normal; color: var(--muted); font-weight: 400; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grid3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.span2 { grid-column: 1 / -1; }
+input[type="number"]:read-only { color: var(--muted); }
 .field > span { font-size: 12px; color: var(--muted); }
 
 input[type="number"], select {

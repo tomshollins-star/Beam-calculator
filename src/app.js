@@ -46,6 +46,25 @@
     },
   };
 
+  // Australian universal beams, AS/NZS 3679.1 Grade 300.
+  // Ix in 10⁶ mm⁴, from the manufacturer's published section property tables.
+  const UB_SECTIONS = [
+    ['610UB125', 986], ['610UB113', 875], ['610UB101', 761],
+    ['530UB92.4', 554], ['530UB82.0', 477],
+    ['460UB82.1', 372], ['460UB74.6', 335], ['460UB67.1', 296],
+    ['410UB59.7', 216], ['410UB53.7', 188],
+    ['360UB56.7', 161], ['360UB50.7', 142], ['360UB44.7', 121],
+    ['310UB46.2', 100], ['310UB40.4', 86.4], ['310UB32.0', 63.2],
+    ['250UB37.3', 55.7], ['250UB31.4', 44.5], ['250UB25.7', 35.4],
+    ['200UB29.8', 29.1], ['200UB25.4', 23.6], ['200UB22.3', 21.0], ['200UB18.2', 15.8],
+    ['180UB22.2', 15.3], ['180UB18.1', 12.1], ['180UB16.1', 10.6],
+    ['150UB18.0', 9.05], ['150UB14.0', 6.66],
+  ];
+  const sectionIx = (name) => {
+    const s = UB_SECTIONS.find(([n]) => n === name);
+    return s ? s[1] : null;
+  };
+
   const defaultState = () => ({
     L: 10,
     support: 'simple',
@@ -53,7 +72,8 @@
     b: 10,
     useEI: true,
     E: 200,
-    I: 300,
+    section: '360UB50.7',
+    I: 142,
     tension: false,
     loads: [
       { id: nextId(), kind: 'point', x: 3, P: 20 },
@@ -102,7 +122,7 @@
 
   const inputs = {
     length: $('length'), support: $('support'), supA: $('supA'), supB: $('supB'),
-    useEI: $('useEI'), E: $('E'), I: $('I'), tension: $('tension'),
+    useEI: $('useEI'), E: $('E'), I: $('I'), section: $('section'), tension: $('tension'),
   };
 
   function num(el) {
@@ -117,16 +137,44 @@
     inputs.supB.value = state.b;
     inputs.useEI.checked = state.useEI;
     inputs.E.value = state.E;
-    inputs.I.value = state.I;
+    if (!state.section || (state.section !== 'custom' && sectionIx(state.section) === null)) state.section = 'custom';
+    inputs.section.value = state.section;
+    applySection();
     inputs.tension.checked = state.tension;
     updateVisibility();
     renderLoads();
   }
 
+  function buildSectionOptions() {
+    const sel = inputs.section;
+    const group = document.createElement('optgroup');
+    group.label = 'Universal beams · AS/NZS 3679.1';
+    for (const [name, ix] of UB_SECTIONS) {
+      const o = document.createElement('option');
+      o.value = name;
+      o.textContent = `${name}  (Ix ${ix})`;
+      group.appendChild(o);
+    }
+    sel.appendChild(group);
+    const custom = document.createElement('option');
+    custom.value = 'custom';
+    custom.textContent = 'Custom Ix…';
+    sel.appendChild(custom);
+  }
+
+  /** A catalogue section fixes Ix; "Custom" lets the user type it. */
+  function applySection() {
+    const ix = sectionIx(state.section);
+    if (ix !== null) state.I = ix;
+    inputs.I.readOnly = ix !== null;
+    inputs.I.value = state.I;
+    inputs.I.title = ix !== null ? `Ix for ${state.section}. Choose "Custom Ix" to enter your own.` : '';
+  }
+
   function updateVisibility() {
     document.querySelectorAll('.simple-only').forEach((el) => (el.hidden = state.support !== 'simple'));
     $('eiFields').classList.toggle('disabled', !state.useEI);
-    inputs.E.disabled = inputs.I.disabled = !state.useEI;
+    inputs.E.disabled = inputs.I.disabled = inputs.section.disabled = !state.useEI;
     $('figY').hidden = !state.useEI;
   }
 
@@ -151,6 +199,11 @@
     inputs.useEI.addEventListener('change', () => { state.useEI = inputs.useEI.checked; updateVisibility(); update(); });
     inputs.E.addEventListener('input', () => { state.E = num(inputs.E); update(); });
     inputs.I.addEventListener('input', () => { state.I = num(inputs.I); update(); });
+    inputs.section.addEventListener('change', () => {
+      state.section = inputs.section.value;
+      applySection();
+      update();
+    });
     inputs.tension.addEventListener('change', () => { state.tension = inputs.tension.checked; update(); });
 
     document.querySelectorAll('[data-add]').forEach((btn) =>
@@ -658,6 +711,7 @@
     }, 120);
   });
 
+  buildSectionOptions();
   bindTopInputs();
   bindCursor();
   syncInputsFromState();

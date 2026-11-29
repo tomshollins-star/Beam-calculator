@@ -8,6 +8,7 @@ A browser-based calculator for **shear force**, **bending moment** and **deflect
 - **Loads:** point loads, uniform or linearly varying (triangular/trapezoidal) distributed loads over any part of the span, and applied moments
 - **Results:** reactions, max sagging/hogging moment, max shear and max deflection (with span/deflection ratio)
 - **Diagrams:** loading and reactions, SFD, BMD and deflected shape, with a linked crosshair that reads values at any x
+- **Sections:** pick a standard Australian universal beam (150UB14.0 to 610UB125, AS/NZS 3679.1 Grade 300) to set Ix, or choose *Custom Ix* to enter your own value. Check the Ix values against the current manufacturer's catalogue before relying on them for design.
 - Table of values at key points, including exact zero-shear (peak moment) locations
 - CSV export, built-in examples, an option to plot the BMD on the tension side, and light and dark themes
 
